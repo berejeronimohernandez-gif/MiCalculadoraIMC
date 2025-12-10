@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Mi Calculadora de IMC</title>
+
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family:Poppins, sans-serif; }
+
+    body {
+        background: linear-gradient(135deg, #FFC4D6, #A7E8E9);
+        display:flex;
+        justify-content:center;
+        align-items:flex-start;
+        min-height:100vh;
+        padding:30px;
+        transition:background 0.4s;
+    }
+
+    .dark {
+        background: linear-gradient(135deg, #4A3F66, #6A5ACD);
+    }
+
+    .card {
+        background: rgba(255,255,255,0.25);
+        border-radius: 22px;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 8px 30px rgba(255, 192, 203, 0.3);
+        padding: 30px;
+        width: 500px;
+        color: #5C4B65;
+        animation: fadeIn 0.8s ease;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(15px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .logo {
+        display:block;
+        width:180px;
+        margin: 10px auto 25px auto;
+    }
+
+    label { display:block; margin-top:8px; font-size:13px; color:#6B5C72; }
+
+    input, button {
+        width: 100%; 
+        padding: 8px; 
+        border-radius: 10px; 
+        border:none;
+        outline:none; 
+        margin-top:4px;
+    }
+
+    input { background: rgba(255,255,255,0.7); color:#5C4B65; }
+    input::placeholder { color:#9E8AA9; }
+
+    button {
+        background:#F7B267;
+        cursor:pointer;
+        font-size:16px;
+        margin-top:10px;
+        color:white;
+        transition:0.2s;
+    }
+    button:hover { background:#f9c285; }
+
+    .toggle {
+        background:#D6C9FF;
+        padding:8px 12px;
+        border-radius:10px;
+        font-size:12px;
+        width:auto;
+        display:inline;
+        color:#5C4B65;
+        border:1px solid rgba(255,255,255,0.4);
+    }
+
+    .progressWrapper { margin-top:20px; text-align:center; }
+
+    .circle {
+        position:relative;
+        width:120px;
+        height:120px;
+        border-radius:50%;
+        border:10px solid rgba(255,255,255,0.6);
+        margin:auto;
+        overflow:hidden;
+        background: rgba(255,255,255,0.2);
+    }
+    .circleFill {
+        position:absolute;
+        bottom:0;
+        width:100%;
+        background: rgba(255,255,255,0.8);
+        transition:height .6s ease;
+    }
+
+    #resultado {
+        margin-top:15px;
+        padding:12px;
+        border-radius:10px;
+        display:none;
+        min-height:60px;
+        color:#5C4B65;
+        font-weight:500;
+    }
+
+    .ok { background: #A9EED1; }
+    .mid { background: #FFEAA7; }
+    .warn { background: #FF8DA1; }
+
+    table {
+        margin-top:20px;
+        width:100%;
+        border-collapse:collapse;
+    }
+
+    th, td {
+        border-bottom:1px solid rgba(255,255,255,0.4);
+        padding:5px;
+        text-align:center;
+        font-size:13px;
+        color:#5C4B65;
+        font-weight:500;
+    }
+
+    .section { margin-top:25px; font-size:13px; opacity:0.85; color:#5C4B65; }
+
+    .disclaimer {
+        font-size:10px;
+        margin-top:12px;
+        opacity:0.7;
+        text-align:center;
+        color:#5C4B65;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+    <button class="toggle" onclick="toggleTheme()">🌙 Modo oscuro / claro</button>
+
+    <!-- ⭐ LOGO COMPLETO INCRUSTADO -->
+    <svg class="logo" viewBox="0 0 240 260" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="heartFill" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#FFC4D6"/>
+          <stop offset="100%" stop-color="#D6C9FF"/>
+        </linearGradient>
+      </defs>
+      
+      <!-- corazón wellness -->
+      <path d="M120 200s-70-45-70-100c0-38 40-65 70-23 30-42 70-15 70 23 0 55-70 100-70 100z"
+            fill="url(#heartFill)" stroke="#D6C9FF" stroke-width="6" stroke-linecap="round"/>
+      
+      <!-- barra IMC -->
+      <rect x="115" y="95" width="12" height="45" rx="5" fill="#F7B267"/>
+      
+      <!-- marcas laterales -->
+      <rect x="95" y="105" width="6" height="30" rx="3" fill="#A7E8E9"/>
+      <rect x="139" y="105" width="6" height="30" rx="3" fill="#A7E8E9"/>
+
+      <!-- texto branding integrado -->
+      <text x="50%" y="245"
+            text-anchor="middle"
+            font-family="Poppins, sans-serif"
+            font-size="18"
+            font-weight="700"
+            fill="#5C4B65">
+          Mi Calculadora de IMC
+      </text>
+    </svg>
+
+    <label>Nombre:</label>
+    <input id="nombre" type="text" placeholder="Ej: Bere">
+
+    <label>Edad:</label>
+    <input id="edad" type="number" placeholder="Ej: 28">
+
+    <label>Peso (kg):</label>
+    <input id="peso" type="number" step="0.01" placeholder="Ej: 72">
+
+    <label>Altura (m):</label>
+    <input id="altura" type="number" step="0.01" placeholder="Ej: 1.57">
+
+    <button onclick="calcular()">Calcular IMC</button>
+
+    <button style="background:#D6C9FF;color:#5C4B65;" onclick="resetApp()">🔄 Reset</button>
+
+    <div class="progressWrapper">
+        <div class="circle">
+            <div id="circleFill" class="circleFill" style="height:0%"></div>
+        </div>
+    </div>
+
+    <div id="resultado"></div>
+
+    <table id="tablaHistorial">
+        <tr><th>Nombre</th><th>IMC</th><th>Estado</th></tr>
+    </table>
+
+    <div class="section">
+        <h4>📌 ¿Qué es el IMC?</h4>
+        <p>Es una medida utilizada por la OMS para estimar si el peso está dentro de un rango saludable según altura.</p>
+
+        <h4>📌 Limitaciones</h4>
+        <p>No considera composición corporal, masa muscular ni distribución de grasa.</p>
+
+        <h4>📌 ¿Qué hacer con los resultados?</h4>
+        <p>Se recomienda consultar un nutriólogo o médico antes de tomar decisiones.</p>
+    </div>
+
+    <p class="disclaimer">
+        ⚠️ Esta app es informativa y utiliza intervalos de referencia elaborados por la OMS.  
+        No sustituye diagnóstico ni orientación médica profesional.
+    </p>
+
+    <p style="text-align:center; font-size:11px; opacity:0.65; margin-top:10px; color:#5C4B65;">
+        💻 Aplicación académica desarrollada por <strong>Berenice Jerónimo</strong>.
+    </p>
+
+</div>
+
+<script>
+let historial = JSON.parse(localStorage.getItem("imcHistorial")) || [];
+
+document.addEventListener("DOMContentLoaded", () => actualizarTabla());
+function saveHistorial() { localStorage.setItem("imcHistorial", JSON.stringify(historial)); }
+
+function calcular() {
+    let nombre = document.getElementById("nombre").value;
+    let edad = parseInt(document.getElementById("edad").value);
+    let peso = parseFloat(document.getElementById("peso").value);
+    let altura = parseFloat(document.getElementById("altura").value);
+    let r = document.getElementById("resultado");
+    let circle = document.getElementById("circleFill");
+
+    r.style.display = "block";
+    r.className = "";
+    circle.style.height="0%";
+
+    if (!nombre || isNaN(edad) || isNaN(peso) || isNaN(altura)) {
+        r.classList.add("warn");
+        r.innerHTML = "⚠️ Ingresa todos los datos válidos.";
+        return;
+    }
+
+    if (edad < 18 || edad > 40) {
+        r.classList.add("warn");
+        r.innerHTML = "❗ El IMC solo es aplicable de 18–40 años.";
+        return;
+    }
+
+    if(altura < 1 || altura > 2.3){
+        r.classList.add("warn");
+        r.innerHTML = "⚠️ La altura parece fuera de rango realista (1.0–2.3 m).";
+        return;
+    }
+
+    if(peso < 30 || peso > 300){
+        r.classList.add("warn");
+        r.innerHTML = "⚠️ El peso parece fuera de un rango realista (30–300 kg).";
+        return;
+    }
+
+    let imc = peso / (altura * altura);
+    let pesoMin = 18.5 * (altura * altura);
+    let pesoMax = 24.9 * (altura * altura);
+
+    let estado = "", mensaje = `${nombre}, tu IMC es <strong>${imc.toFixed(2)}</strong><br>`;
+
+    if (peso >= pesoMin && peso <= pesoMax) {
+        r.classList.add("ok");
+        circle.style.background="#A9EED1";
+        circle.style.height="70%";
+        mensaje += "✔ Estás saludable. ¡Sigue así! 💚";
+        estado = "Saludable";
+    } else if (peso < pesoMin) {
+        r.classList.add("mid");
+        circle.style.background="#FFEAA7";
+        circle.style.height="30%";
+        mensaje += `⚠ Tu peso está ${(pesoMin - peso).toFixed(2)} kg por debajo del rango saludable.  
+✨ Snacks nutritivos + fuerza ligera pueden ayudar 💛`;
+        estado = "Bajo peso";
+    } else {
+        r.classList.add("warn");
+        circle.style.background="#FF8DA1";
+        circle.style.height="100%";
+        mensaje += `⚠ Tu peso está ${(peso - pesoMax).toFixed(2)} kg por encima del rango saludable.  
+✨ Caminar 20 min diario + buena hidratación ❤️`;
+        estado = "Sobrepeso";
+    }
+
+    r.innerHTML = mensaje;
+
+    historial.push({ nombre, imc: imc.toFixed(2), estado });
+    saveHistorial();
+    actualizarTabla();
+}
+
+function actualizarTabla() {
+    let tabla = document.getElementById("tablaHistorial");
+    tabla.innerHTML = `<tr><th>Nombre</th><th>IMC</th><th>Estado</th></tr>`;
+    historial.forEach(h => {
+        tabla.innerHTML += `<tr><td>${h.nombre}</td><td>${h.imc}</td><td>${h.estado}</td></tr>`;
+    });
+}
+
+function resetApp() {
+    if(confirm("¿Seguro que quieres reiniciar datos?")){
+        localStorage.removeItem("imcHistorial");
+        historial = [];
+        actualizarTabla();
+        document.getElementById("resultado").innerHTML="";
+        document.getElementById("circleFill").style.height="0%";
+    }
+}
+
+function toggleTheme(){
+    document.body.classList.toggle("dark");
+}
+</script>
+
+</body>
+</html>
